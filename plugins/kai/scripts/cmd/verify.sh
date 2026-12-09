@@ -9,6 +9,7 @@ case ${1-} in
 esac
 
 if [ -z "$KAI_VERIFY_CMDS" ]; then
+  [ "$report" = /dev/null ] || kai_die "KAI_VERIFY_CMDS is empty in .kai/config, so there is no evidence to write: add the team's checks first"
   printf 'kai: KAI_VERIFY_CMDS is empty in .kai/config; nothing to verify\n' >&2
   exit 0
 fi
@@ -34,6 +35,12 @@ while IFS= read -r c; do
   else
     rc=$? result=FAIL failed=$((failed + 1))
     printf 'FAIL  %s (exit %s)\n' "$c" "$rc"
+    lines=$(printf '%s\n' "$out" | wc -l | tr -d ' ')
+    if [ "$lines" -gt 40 ]; then
+      log="$state/verify-$failed.log"
+      printf '%s\n' "$out" >"$log"
+      printf '      [last 40 of %s lines; the full output is in %s on the machine that ran this]\n' "$lines" "$log"
+    fi
     printf '%s\n' "$out" | tail -n 40 | sed 's/^/      /'
   fi
   printf '\n## %s: %s (exit %s)\n\n~~~text\n%s\n~~~\n' "$result" "$c" "$rc" "$out" >>"$report"

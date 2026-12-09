@@ -1,6 +1,6 @@
 # Prove
 
-"Done" means evidence, not assertion. "All tests pass" is a claim; the command output that shows each planned test passing is evidence. Follow `superpowers:verification-before-completion` throughout.
+"Done" means evidence, not assertion. "All tests pass" is a claim; the command output that shows each planned test passing is evidence.
 
 If the repository has no `.kai/config`, it does not use Kai. Say so and verify directly.
 
@@ -10,8 +10,9 @@ If the repository has no `.kai/config`, it does not use Kai. Say so and verify d
 - Prove on the ticket's own branch, never on the base branch or another ticket's branch. If one of those is checked out, switch to this ticket's branch first: its open change or fix pull request names it (`gh pr list --state open --search <KEY>`). If uncommitted work is in the way, stop and ask the person what to do with it.
 - When the branch already has an open pull request, get what was pushed to it first with `git pull --ff-only`. The evidence must cover those commits, such as a fix Steward pushed.
 - Commit your work first: `kai verify --evidence` refuses to describe uncommitted changes. Files the checks themselves leave behind (coverage, reports) belong in `.gitignore`, added in a commit of their own; never commit them with the work.
+- If `KAI_VERIFY_CMDS` is empty, `kai verify --evidence` refuses to run: stop and ask the person to add the team's checks (`/kai:setup` asks for them). Do not choose them yourself.
 - Run `kai verify --evidence docs/specs/<KEY>/evidence.md`. It runs the team's checks (`KAI_VERIFY_CMDS` in `.kai/config`) from the repository root and records each command, its exit code, and its output. It rewrites the file on every run.
-- If anything fails, find the cause with `superpowers:systematic-debugging`, fix it, and run again. Getting green by editing or skipping a test, or by trimming `KAI_VERIFY_CMDS`, hides the failure rather than fixing it.
+- If anything fails, find the cause (with `superpowers:systematic-debugging` when it is not obvious), fix it, and run again. Getting green by editing or skipping a test, or by trimming `KAI_VERIFY_CMDS`, hides the failure rather than fixing it.
 - If the same check still fails after three fixes, stop. Show the person each attempt and what it changed: the approach is probably wrong.
 - If a failure is genuinely unrelated to this change, show that it also fails on the base branch, and say so plainly rather than leaving it out.
 - A test that fails and then passes on a second run is flaky, not fixed. Do not run it again until it passes, add a sleep or a retry, or skip it. Find the root cause. If you cannot, stop and show the person the runs: deleting or changing the test is their decision, and the PR description gives the reason.
@@ -57,7 +58,7 @@ Then append this section to `evidence.md` with one row for each test in the plan
 - **MISSING** means the test is not in the output. It was never written, never ran, or was renamed without updating the plan. Treat it as a failure.
 - **Tests can't show some behaviors** named in the ticket or spec, such as a UI flow or a real integration. The Observed table shows them: name its step as the evidence.
 
-If `docs/specs/<KEY>/spec.md` exists, bring its Contract table in line. Set a row to PASS only when it has a quoted output line or an Observed step with Result PASS, and fill its Evidence column. Change only the Status and Evidence columns, and keep every criterion's row: dropping a row would quietly redefine the feature. Every quoted line must appear in the `evidence.md` committed with it, so redo steps 2 and 3 after any later `kai verify` run: quotes from an earlier run are the stale evidence reviewers send back. The evidence must also describe the code as it is: after any later commit that changes a file outside `docs/specs/`, the `contract` gate fails until you prove the change again from step 1.
+If `docs/specs/<KEY>/spec.md` exists, bring its Contract table in line. Set a row to PASS only when it has a quoted output line or an Observed step with Result PASS, and fill its Evidence column. Change only the Status and Evidence columns, and keep every criterion's row: dropping a row would quietly redefine the feature. Every quoted line must appear in the `evidence.md` committed with it, so redo steps 2 and 3 after any later `kai verify --evidence` run: quotes from an earlier run are the stale evidence reviewers send back. The evidence must also describe the code as it is: after any later commit that changes a file outside `docs/specs/`, the `contract` gate fails until you prove the change again from step 1.
 
 ## 4. Report
 

@@ -6,7 +6,7 @@ If the repository has no `.kai/config`, it does not use Kai. Say so and help dir
 
 ## 1. Gather the period's signal
 
-The argument is either a ticket key (the retro of one finished ticket, which `/kai:accept` runs before its specs are deleted) or a period (default: the last two weeks). For a ticket, read `docs/specs/<KEY>/`: its spec, plan, evidence, and the working `accept.md`. For a period, read the merged PR descriptions, which hold each ticket's outcome, contract, and verification summary, since specs are deleted when a ticket is accepted.
+The argument is either a ticket key (the retro of one finished ticket, which `/kai:accept` runs before its specs are deleted) or a period (default: the last two weeks). For a ticket, the signal is that ticket alone: `docs/specs/<KEY>/` (its spec, plan, evidence, and the working `accept.md`) and its own PRs with their reviews (`gh pr list --state all --search <KEY>`). Read each item below for that ticket only. One ticket cannot show what a period shows, so leave the report for each tier, the Claude Approvals comparison and Prune to a period retro. For a period, read the merged PR descriptions, which hold each ticket's outcome, contract, and verification summary, since specs are deleted when a ticket is accepted.
 
 - `kai metrics` for speed next to quality. Look at weeks marked ▲ and at the reworked share.
 - Success metrics whose evaluation date falls in the period (in a spec's Context, or in a merged PR's description): did the metric reach its target? Check with the source named in the metric, or ask the product owner. A feature that shipped cleanly but missed its target is a lesson about the spec, not the code.
@@ -34,16 +34,17 @@ Group the findings into lessons. A lesson is worth acting on when it shows on at
 | a decision about how things are built | an **ADR** (`adr.md` in this folder) |
 | a gap in how criteria are written | a policy skill, which the spec step applies |
 
-Before a lesson becomes a rule, try to disprove it. Dispatch three read-only agents in fresh contexts, each with the lesson, its evidence, and the proposed rule. Ask each for correct code the rule would flag, a reason the evidence does not show the pattern, or an existing rule that already covers it. Drop or narrow a rule that one of them disproves. A `REVIEW.md` Checks row also needs a trigger that can be read from a diff, and at least two PRs behind it (or one with real cost).
+Before a lesson becomes a rule, try to disprove it: look for correct code the rule would flag, a reason the evidence does not show the pattern, and an existing rule that already covers it. Drop or narrow a rule that fails. You proposed the rules, so have them checked by a reader who did not: give one read-only agent in a fresh context every proposed rule with its lesson and evidence. When the retro proposes only one rule and it is one line, checking it yourself is enough. A `REVIEW.md` Checks row also needs a trigger that can be read from a diff, and at least two PRs behind it (or one with real cost).
 
 ### Review the reviewers
 
 A review that misses a problem needs a fix as much as code does. For each escape:
 
 1. Write what was missed in one sentence, the answer key, and find the commit that was reviewed (the Kai review's `Reviewed commit` line, or the merge's second parent).
-2. Replay the review. Dispatch the `contract-reviewer` agent, and a general bug pass, in fresh contexts on that commit's diff (`git diff <base>...<commit>`), without the answer key. Only a finding that describes the problem in the answer key counts.
-3. If the replay finds it, the review found it then or lost it later: read the PR's threads for a finding that was defended or dropped, and fix that step. If the replay misses it and the diff shows it, add a Checks row to `REVIEW.md`. If no diff could show it, it belongs to tests or the end-to-end run: add the missing test kind or end-to-end step to the lesson.
-4. Add a row to `.kai/escapes.md` (create it with this header when it does not exist), so later retros can replay the same cases after a rule changes:
+2. Read the PR's threads first. When a finding there describes the problem and was defended or dropped, the review found it and a later step lost it: fix that step, and skip the replay.
+3. Otherwise replay the review. Dispatch the `contract-reviewer` agent, and a general bug pass, in fresh contexts on that commit's diff (`git diff <base>...<commit>`), without the answer key. Only a finding that describes the problem in the answer key counts.
+4. If the replay finds it, the review can find it but did not then: find what differed (the rules it read, the diff it saw, the model) and make that the lesson, or record the escape as noise in `.kai/escapes.md` when nothing differed. If the replay misses it and the diff shows it, add a Checks row to `REVIEW.md`. If no diff could show it, it belongs to tests or the end-to-end run: add the missing test kind or end-to-end step to the lesson.
+5. Add a row to `.kai/escapes.md` (create it with this header when it does not exist), so later retros can replay the same cases after a rule changes:
 
 ```markdown
 # Escapes
@@ -54,15 +55,15 @@ Problems that got past a check or a review. `/kai:retro` replays them against th
 |---|---|---|---|---|---|
 ```
 
-Replay at most five earlier rows too, and say how many the reviewer now finds. Also run the reviewer on two merged changes that stayed clean: a new Important finding there that is not real means a rule flags too much, so narrow it. Stop tuning when a change would only fit these cases.
+When anything the reviewer reads has changed since the last row of `.kai/escapes.md` (a `REVIEW.md` row, a `CLAUDE.md` line, or `.claude/agents/contract-reviewer.md`, including changes this retro makes), test it: replay the escape the row is for, at most five earlier rows, and one or two merged changes that stayed clean and match the row's trigger, and say how many the reviewer now finds. A new Important finding on a clean change that is not real means the rule flags too much, so narrow it. Stop tuning when a change would only fit these cases. When none of those changed, replay nothing more.
 
-Then report, for each tier, the merged PRs in the period, the valid findings only a person raised, and the escapes. When a tier has gone twenty PRs with neither, say so: the person may decide that this tier no longer needs a human read. Never change an approval rule, a branch protection, or `.kai/tiers` to make that so.
+In a period retro, then report, for each tier, the merged PRs in the period, the valid findings only a person raised, and the escapes. When a tier has gone twenty PRs with neither, say so: the person may decide that this tier no longer needs a human read. Never change an approval rule, a branch protection, or `.kai/tiers` to make that so.
 
-Where a Claude Approvals policy (`.claude/approvals.yml`) is in observe mode, also compare what the `Claude Approvals` check said it would decide on each merged PR with what its reviewers did. A rule that would have passed a PR on which a reviewer asked for changes needs a path rule that asks for a person, or a `REVIEW.md` row when the review should have caught it. A rule that asked for people who approved at a glance every time is one the person may narrow. Report both, and never edit the policy.
+In a period retro, where a Claude Approvals policy (`.claude/approvals.yml`) is in observe mode, also compare what the `Claude Approvals` check said it would decide on each merged PR with what its reviewers did. A rule that would have passed a PR on which a reviewer asked for changes needs a path rule that asks for a person, or a `REVIEW.md` row when the review should have caught it. A rule that asked for people who approved at a glance every time is one the person may narrow. Report both, and never edit the policy.
 
 ### Prune
 
-Also look the other way: CLAUDE.md lines, skill instructions, and `REVIEW.md` Checks rows that nothing in the period needed, or that Claude already follows without them. Propose deleting them. Bloated instructions get ignored. Keep rules that prevent harm (security, data, production, tests, git hooks) even when nothing triggered them: a quiet period is not evidence that they are unneeded.
+In a period retro, also look the other way: CLAUDE.md lines, skill instructions, and `REVIEW.md` Checks rows that nothing in the period needed, or that Claude already follows without them. Propose deleting them. Bloated instructions get ignored. Keep rules that prevent harm (security, data, production, tests, git hooks) even when nothing triggered them: a quiet period is not evidence that they are unneeded.
 
 ## 3. Apply what you found
 

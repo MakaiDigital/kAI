@@ -27,7 +27,7 @@ tickets=$(git log --first-parent -m "$ref" --diff-filter=A --name-only --format=
   plan=$(added "$dir/plan.md")
   start=$(printf '%s\n%s\n' "$(added "$dir/spec.md")" "$plan" | grep . | sort -n | head -n 1)
   spec_after_plan=0
-  [ -z "$plan" ] || spec_after_plan=$(git log --first-parent -m "$ref" --diff-filter=AM --format=%ct -- "$dir/spec.md" | awk -v p="$plan" '$1 > p' | wc -l)
+  [ -z "$plan" ] || spec_after_plan=$(git log --first-parent -m "$ref" --diff-filter=AM --format=%ct -- "$dir/spec.md" | awk -v p="$plan" -v d="$done_at" '$1 > p && $1 < d' | wc -l)
   after_done=$(git log --first-parent -m "$ref" --diff-filter=AM --format=%ct -- "$dir/spec.md" "$dir/plan.md" "$dir/evidence.md" | awk -v d="$done_at" '$1 > d' | wc -l)
   week=$(((now - done_at) / 604800))
   [ "$week" -lt "$weeks" ] || continue
@@ -81,4 +81,4 @@ printf '%s\n%s\n' "$reverts" "$tickets" | awk -v weeks="$weeks" '
   esac
 done
 
-printf '\nLead time runs from the first of `spec.md` and `plan.md` landing on the base branch to `evidence.md` landing there. A ticket counts as reworked when its spec changed after its plan landed, or its spec, plan or evidence changed again after the evidence landed (deleting them at acceptance does not count); a fix after acceptance re-proves the ticket, so it counts here. A revert is a commit on the base branch whose subject starts with `Revert`, or a merged GitHub revert pull request: it is a problem that every check and review missed. ▲ marks a week whose median lead time is more than two standard deviations above the mean for the period.\n'
+printf '\nLead time runs from the first of `spec.md` and `plan.md` landing on the base branch to `evidence.md` landing there. A ticket counts as reworked when its spec changed after its plan landed and before its evidence did, or its spec, plan or evidence changed again after the evidence landed (deleting them at acceptance does not count); a fix after acceptance re-proves the ticket, so it counts here. A revert is a commit on the base branch whose subject starts with `Revert`, or a merged GitHub revert pull request: it is a problem that every check and review missed. ▲ marks a week whose median lead time is more than two standard deviations above the mean for the period.\n'

@@ -35,9 +35,23 @@ merge() {
   at PAY-3 evidence.md $((NOW - 1 * DAY))
   run "$KAI" metrics --weeks 4 --base main
   [ "$status" -eq 0 ]
-  [[ "$output" == *"| 1 | 2.0 | 0 of 1 |"* ]]
-  [[ "$output" == *"| 2 | 2.5 | 2 of 2 |"* ]]
-  [[ "$output" == *"**3 tickets shipped**, median lead time **2.0 days**, **66% reworked**"* ]]
+  [[ "$output" == *"| 1 | 2.0 | 0 of 1 |"* ]] || false
+  [[ "$output" == *"| 2 | 2.5 | 2 of 2 |"* ]] || false
+  [[ "$output" == *"**3 tickets shipped**, median lead time **2.0 days**, **66% reworked**"* ]] || false
+}
+
+@test "a change PR that fills the contract with its evidence is not rework" {
+  git switch -qc PAY-4-definition
+  at PAY-4 spec.md $((NOW - 5 * DAY))
+  at PAY-4 plan.md $((NOW - 5 * DAY))
+  merge PAY-4-definition $((NOW - 4 * DAY))
+  git switch -qc PAY-4-work
+  at PAY-4 spec.md $((NOW - 3 * DAY))
+  at PAY-4 evidence.md $((NOW - 3 * DAY))
+  merge PAY-4-work $((NOW - 2 * DAY))
+  run "$KAI" metrics --weeks 4 --base main
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"**0% reworked**"* ]] || { echo "$output"; false; }
 }
 
 @test "ignores tickets without evidence and those outside the window" {
@@ -45,7 +59,7 @@ merge() {
   at PAY-2 spec.md $((NOW - 70 * DAY))
   at PAY-2 evidence.md $((NOW - 60 * DAY))
   run "$KAI" metrics --weeks 4 --base main
-  [[ "$output" == *"No tickets shipped in this period."* ]]
+  [[ "$output" == *"No tickets shipped in this period."* ]] || false
 }
 
 @test "flags a week whose lead time is far above the rest" {
@@ -56,7 +70,7 @@ merge() {
   at PAY-9 spec.md $((NOW - 40 * DAY))
   at PAY-9 evidence.md $((NOW - 1 * DAY))
   run "$KAI" metrics --weeks 8 --base main
-  [[ "$output" == *"39.0 ▲"* ]]
+  [[ "$output" == *"39.0 ▲"* ]] || false
 }
 
 @test "tickets whose specs were deleted at acceptance still count, without counting as reworked" {
@@ -67,8 +81,8 @@ merge() {
   GIT_COMMITTER_DATE="@$((NOW - 1 * DAY))" GIT_AUTHOR_DATE="@$((NOW - 1 * DAY))" git commit -qm "PAY-1: cleanup"
   run "$KAI" metrics --weeks 4 --base main
   [ "$status" -eq 0 ]
-  [[ "$output" == *"**1 tickets shipped**"* ]]
-  [[ "$output" == *"**0% reworked**"* ]]
+  [[ "$output" == *"**1 tickets shipped**"* ]] || false
+  [[ "$output" == *"**0% reworked**"* ]] || false
 }
 
 @test "times are when files land on the base branch, so merged PRs whose evidence commit updates the spec are not rework" {
@@ -82,16 +96,16 @@ merge() {
   merge PAY-1-favorites $((NOW - 4 * DAY))
   run "$KAI" metrics --weeks 4 --base main
   [ "$status" -eq 0 ]
-  [[ "$output" == *"**1 tickets shipped**, median lead time **7.0 days**, **0% reworked**"* ]]
+  [[ "$output" == *"**1 tickets shipped**, median lead time **7.0 days**, **0% reworked**"* ]] || false
 }
 
 @test "rejects a --weeks that is not a whole number, and an unknown ref" {
   run "$KAI" metrics --weeks abc
   [ "$status" -eq 1 ]
-  [[ "$output" == *"--weeks needs a whole number, for example --weeks 4"* ]]
+  [[ "$output" == *"--weeks needs a whole number, for example --weeks 4"* ]] || false
   run "$KAI" metrics --base nope
   [ "$status" -eq 1 ]
-  [[ "$output" == *"unknown ref 'nope'"* ]]
+  [[ "$output" == *"unknown ref 'nope'"* ]] || false
 }
 
 @test "counts reverts on the base branch by week, next to what shipped" {
@@ -105,8 +119,8 @@ merge() {
   GIT_COMMITTER_DATE="@$((NOW - 1 * DAY))" GIT_AUTHOR_DATE="@$((NOW - 1 * DAY))" git commit -qam 'PAY-3: revert to the old layout'
   run "$KAI" metrics --weeks 4 --base main
   [ "$status" -eq 0 ]
-  [[ "$output" == *"| Reworked | Reverts |"* ]]
-  [[ "$output" == *"| 1 | 1.0 | 0 of 1 | 1 |"* ]]
-  [[ "$output" == *"| 0 | - | - | 1 |"* ]]
-  [[ "$output" == *"**0% reworked**, **2 reverts**."* ]]
+  [[ "$output" == *"| Reworked | Reverts |"* ]] || false
+  [[ "$output" == *"| 1 | 1.0 | 0 of 1 | 1 |"* ]] || false
+  [[ "$output" == *"| 0 | - | - | 1 |"* ]] || false
+  [[ "$output" == *"**0% reworked**, **2 reverts**."* ]] || false
 }

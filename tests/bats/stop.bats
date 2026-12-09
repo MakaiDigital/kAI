@@ -56,41 +56,63 @@ COUNTING_VERIFY='echo run >>"$(git rev-parse --absolute-git-dir)/runs"'
   echo change >>README.md
   run run_hook stop
   [ "$status" -eq 2 ]
-  [[ "$output" == *"attempt 1 of 3"* ]]
-  [[ "$output" == *"expected 2 got 3"* ]]
+  [[ "$output" == *"attempt 1 of 3"* ]] || false
+  [[ "$output" == *"expected 2 got 3"* ]] || false
+  [[ "$output" == *"the checks run again only after a file changes"* ]] || false
+  echo fix >>README.md
   run stop_again
   [ "$status" -eq 2 ]
   [[ "$output" == *"attempt 2 of 3"* ]] || false
+  echo fix2 >>README.md
   run stop_again
   [ "$status" -eq 0 ]
-  [[ "$(echo "$output" | jq -r .systemMessage)" == *"still failing after 3 attempts"* ]]
+  [[ "$(echo "$output" | jq -r .systemMessage)" == *"still failing after 3 attempts"* ]] || false
   run run_hook stop
   [ "$status" -eq 0 ]
   [ -z "$output" ]
+}
+
+@test "a stop with no file changed since a block is let through with a warning, without running the checks again" {
+  start_session "$COUNTING_VERIFY; exit 1"
+  echo change >>README.md
+  run run_hook stop
+  [ "$status" -eq 2 ]
+  run stop_again
+  [ "$status" -eq 0 ]
+  [[ "$(echo "$output" | jq -r .systemMessage)" == *"no file changed since"* ]] || false
+  [ "$(runs)" -eq 1 ]
+  run run_hook stop
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+  [ "$(runs)" -eq 1 ]
 }
 
 @test "after giving up, a new change gets three attempts of its own" {
   start_session 'exit 1'
   echo change >>README.md
   run_hook stop || true
+  echo fix >>README.md
   stop_again || true
+  echo fix2 >>README.md
   run stop_again
   [ "$status" -eq 0 ]
   echo another >>README.md
   run run_hook stop
   [ "$status" -eq 2 ]
-  [[ "$output" == *"attempt 1 of 3"* ]]
+  [[ "$output" == *"attempt 1 of 3"* ]] || false
 }
 
 @test "a new turn starts its attempts again" {
   start_session 'exit 1'
   echo change >>README.md
   run_hook stop || true
+  echo fix >>README.md
   run stop_again
   [[ "$output" == *"attempt 2 of 3"* ]] || false
+  echo fix2 >>README.md
   run run_hook stop
   [ "$status" -eq 2 ]
-  [[ "$output" == *"attempt 1 of 3"* ]]
+  [[ "$output" == *"attempt 1 of 3"* ]] || false
 }
 
 @test "a resumed or compacted session still checks the edits made before it" {

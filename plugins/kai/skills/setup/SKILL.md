@@ -51,7 +51,7 @@ For each production deploy command the person named, add `Bash(<command> *)` to 
 
 `/kai:prove` runs the change end to end before the pull request, and it needs to know how. Write that down once as a project skill, `.claude/skills/verify/SKILL.md`, so every session starts and drives the application the same way. Keep an existing one, and offer to improve it.
 
-- Its frontmatter has `name: verify` and a `description` that says to use it to run and observe a change before committing. Leave model invocation on: Claude must be able to use it.
+- Its frontmatter has `name: verify` and a `description` that says which application it starts and drives, and to use it to see a finished change running. Leave model invocation on: Claude must be able to use it.
 - Its body says how to start the application (the command, the port or binary, how to know it is ready, test accounts and seed data that are synthetic), how to drive it (the browser tools for a screen, `curl` for an endpoint, the command for a tool, a simulator for mobile), what a healthy run looks like, and how to stop it. It ends with: report each step you ran and what you saw, and never report success without them.
 - Run it yourself before you commit it: start the application, do one real action, and stop it. Fix the skill until that works twice in a row. A smoke test that fails for its own reasons teaches Claude to ignore it.
 - Keep it fast. A slow step belongs in a note about when to run it, not in every run.

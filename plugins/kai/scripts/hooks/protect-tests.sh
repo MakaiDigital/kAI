@@ -24,6 +24,6 @@ esac
 match=-qxF
 [ "$(git config --bool core.ignorecase)" != true ] || match=-qixF
 if printf '%s\n' "$locked" | grep "$match" -- "$rel"; then
-  printf 'kai: blocked: %s was locked by the "%s: failing tests" commit. The tests define the feature, so they change only with a person'"'"'s agreement. If this test is wrong, stop and explain why; a reviewer can approve the change with the kai:tests-changed PR label.\n' "$rel" "$key" >&2
+  printf 'kai: blocked: %s was locked by the "%s: failing tests" commit. The tests define the feature, so they change only with a person'"'"'s agreement. If this test is wrong, stop and explain why. This guard covers only the edit tools and cannot see the answer: only after the person has said in this conversation that this test may change, they make the change, or you make it with a shell command. Commit it alone as "%s: correct <test name>"; a reviewer approves it with the kai:tests-changed PR label.\n' "$rel" "$key" "$key" >&2
   exit 2
 fi

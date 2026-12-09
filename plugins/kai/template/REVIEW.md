@@ -38,7 +38,7 @@ Every finding names a file and line, and says what goes wrong and when.
 
 ## Report
 
-Start with a count, for example `1 Important, 2 Nit, 0 Pre-existing`. When there is nothing to fix, say `Nothing to fix.` and stop.
+Start with a count, for example `1 Important, 2 Nit, 0 Pre-existing`. When every count is zero, write `Nothing to fix.` in place of the count. Add no summary or praise, but keep the `Checks run:` line and any other line the reviewer's own instructions require.
 
 ## Skip
 

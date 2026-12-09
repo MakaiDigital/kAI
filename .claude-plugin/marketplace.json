@@ -31,7 +31,7 @@
         "ref": "v6.4.2",
         "sha": "8ca22dba9a94f28898bbce59f2537ff4d87c747d"
       },
-      "description": "Selected Superpowers discipline skills (TDD, verification, debugging, receiving code review), pinned",
+      "description": "Superpowers' systematic-debugging skill, pinned",
       "version": "6.4.2",
       "author": {
         "name": "Jesse Vincent"
@@ -40,10 +40,7 @@
       "homepage": "https://github.com/obra/superpowers",
       "category": "upstream",
       "skills": [
-        "./test-driven-development",
-        "./verification-before-completion",
-        "./systematic-debugging",
-        "./receiving-code-review"
+        "./systematic-debugging"
       ]
     },
     {
@@ -51,11 +48,16 @@
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/anthropics/claude-plugins-official.git",
-        "path": "plugins/feature-dev",
+        "path": "plugins/feature-dev/agents",
         "sha": "2a8ad9f74633d10e3d9bb0660a03bfc6e50584b1"
       },
-      "description": "Anthropic's feature-dev agents (code-explorer, code-architect, code-reviewer), pinned",
-      "category": "upstream"
+      "description": "Anthropic's feature-dev agents (code-explorer, code-architect, code-reviewer), pinned, without its /feature-dev command",
+      "category": "upstream",
+      "agents": [
+        "./code-explorer.md",
+        "./code-architect.md",
+        "./code-reviewer.md"
+      ]
     },
     {
       "name": "mattpocock-skills",
