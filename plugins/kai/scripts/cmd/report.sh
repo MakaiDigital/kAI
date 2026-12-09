@@ -40,7 +40,9 @@ while read -r gate; do
   else
     result='❌ fail'
   fi
-  detail=$(sed -n '/./{p;q;}' "$dir/$gate.out" | sed 's/|/\\|/g')
+  detail=$(sed -n -e "/^$gate: /{p;q;}" -e '/^kai: /{p;q;}' -e '/^FAIL /{p;q;}' "$dir/$gate.out")
+  [ -n "$detail" ] || detail=$(sed -n '/./{p;q;}' "$dir/$gate.out")
+  detail=$(printf '%s\n' "$detail" | sed 's/|/\\|/g')
   printf '| %s | %s | %s |\n' "$gate" "$result" "$detail"
 done <"$dir/gates"
 while read -r gate; do

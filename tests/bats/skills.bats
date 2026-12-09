@@ -89,12 +89,21 @@ SDLC="$REPO_ROOT/plugins/kai"
   done
 }
 
-@test "the spec grills the developer, and a friendly, a skeptical and a neutral reviewer check the definition before its PR" {
-  grep -qF '`mattpocock-skills:grilling`' "$SDLC/skills/spec/SKILL.md"
-  for stance in friendly skeptical neutral; do
-    grep -q "^- \*\*$stance\*\*:" "$SDLC/skills/spec/SKILL.md" || { echo "$stance missing in the spec skill"; false; }
-    grep -q "^- \*\*$stance\*\*:" "$SDLC/agents/definition-reviewer.md" || { echo "$stance missing in the agent"; false; }
+@test "every feature-dev agent Kai names is pinned in the marketplace" {
+  m="$REPO_ROOT/.claude-plugin/marketplace.json"
+  refs=$(grep -rhoE '`feature-dev:[a-z-]+`' "$SDLC/skills" "$SDLC/references" | tr -d '`' | sort -u)
+  [ -n "$refs" ]
+  for ref in $refs; do
+    jq -e --arg a "./${ref#*:}.md" '.plugins[] | select(.name == "feature-dev") | .agents | index($a)' "$m" >/dev/null || { echo "$ref is not pinned"; false; }
   done
+}
+
+@test "the spec grills the developer, and one fresh-context reviewer checks the definition before its PR" {
+  grep -qF '`mattpocock-skills:grilling`' "$SDLC/skills/spec/SKILL.md"
+  grep -qF 'Dispatch one read-only `kai:definition-reviewer` agent' "$SDLC/skills/spec/SKILL.md"
+  grep -qF 'Three reviews is the limit' "$SDLC/skills/spec/SKILL.md"
+  run grep -n 'friendly\|skeptical\|neutral\|stance' "$SDLC/skills/spec/SKILL.md" "$SDLC/agents/definition-reviewer.md"
+  [ "$status" -eq 1 ]
   grep -qF '`kai:definition-reviewer`' "$SDLC/skills/spec/SKILL.md"
   grep -qF '`VERDICT: PASS` if there are no Important findings' "$SDLC/agents/definition-reviewer.md"
 }

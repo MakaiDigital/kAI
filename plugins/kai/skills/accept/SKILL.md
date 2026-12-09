@@ -29,16 +29,16 @@ Start from `${CLAUDE_PLUGIN_ROOT}/templates/accept.md` and save it as `docs/spec
 
 ## 3. Try to break it
 
-Switch to an adversarial stance, in a fresh context if you can (dispatch an agent with only the spec and the environment). Go beyond the criteria: the unhappy paths, boundaries (empty, huge, duplicate, malformed), repeated and concurrent actions, another user's data, signed-out and wrong-permission access, interruption halfway, and anything the spec-critic noted as uncovered. Record each attempt and what happened, including the ones that held. Run against integration, a preview deployment, or a local production build, never production, and do not run anything destructive against shared data.
+Try to break it yourself: you know how to drive the environment, and step 4 needs each break's exact steps and output. Hand the attempts to an agent in a fresh context only when this session wrote the code under test (for example in a fix cycle, or when `/kai:implement` ran in this session), and then give it the spec, the way into the environment, and every limit in this step and step 1. Go beyond the criteria: the unhappy paths, boundaries (empty, huge, duplicate, malformed), repeated and concurrent actions, another user's data, signed-out and wrong-permission access, interruption halfway, and anything the spec-critic noted as uncovered. Record each attempt and what happened, including the ones that held. Run against integration, a preview deployment, or a local production build, never production, and do not run anything destructive against shared data.
 
 At the end, set **Verdict** in `accept.md` to Pass when every criterion held and no attempt broke the feature, otherwise Fail.
 
 ## 4. If something fails
 
-A failure is a criterion that does not hold or a break that matters. For each:
+A failure is a criterion that does not hold or a break that matters. One fix cycle covers every failure of this pass, because each cycle costs a plan approval, a review, a merge and a deployment:
 
-1. Reproduce it and record the exact steps and output in `accept.md`.
-2. Create the fix branch from the up-to-date base (`git fetch origin && git switch --no-track -c <KEY>-fix-<n> origin/<KAI_BASE_BRANCH>`) and leave `accept.md` uncommitted. Fix it there yourself: follow `${CLAUDE_PLUGIN_ROOT}/references/implement.md` for `<KEY>` with the reproduction as the ticket text, through its step 8, so the fix PR is reviewed and Steward answers its reviewers. Its failing test is the reproduction as an automated test, in a new test file when the original test file is locked. The person approves the fix's plan, as always.
+1. Reproduce each failure and record the exact steps and output in `accept.md`.
+2. Create the fix branch from the up-to-date base (`git fetch origin && git switch --no-track -c <KEY>-fix-<n> origin/<KAI_BASE_BRANCH>`, where `<n>` counts the cycles) and leave `accept.md` uncommitted. Fix them there yourself: follow `${CLAUDE_PLUGIN_ROOT}/references/implement.md` for `<KEY>` with the reproductions as the ticket text, through its step 8, so the fix PR is reviewed and Steward answers its reviewers. Each failing test is a reproduction as an automated test, in a new test file when the original test file is locked. The person approves the fix's plan, as always.
 3. Tell the person to merge the fix PR once its reviews are answered and its checks pass. Once it is merged and they say it is deployed, start again from step 1 and re-run everything that failed plus the full verification. If the session ends first, the person runs `/kai:accept <KEY>` again.
 
 After 3 fix cycles, or if a failure needs a decision rather than a fix (the spec is wrong, or the behavior is disputed), stop and hand back to the person with `accept.md` and what you tried. A criterion that was wrong goes back to `/kai:spec`.

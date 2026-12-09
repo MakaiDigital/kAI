@@ -19,6 +19,7 @@ edit_hook() {
   run edit_hook "$PWD/test/a.test.js"
   [ "$status" -eq 2 ]
   [[ "$output" == *"test/a.test.js was locked"* ]] || false
+  [[ "$output" == *'Commit it alone as "PAY-1: correct <test name>"'* ]] || false
   run edit_hook "test/a.test.js"
   [ "$status" -eq 2 ]
 }

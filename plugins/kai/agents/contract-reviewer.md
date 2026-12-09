@@ -26,7 +26,7 @@ For a Change PR, check, in this order:
 4. **Diagrams are true.** Every node and arrow in the spec's Overview and the plan's Summary diagram matches its text (criteria, interfaces, Files touched, tasks) and what the code does. A diagram that shows anything else is an Important finding: approvers trust the picture.
 5. **Decisions are followed.** The plan's "existing decisions" and any ADRs it names are respected, and existing helpers are reused instead of duplicated (a second HTTP client or a copied utility is a finding).
 6. **The repository's checks.** When `REVIEW.md` has a Checks table, run every row whose trigger matches the diff, and no other row. A check that fails is a finding, and the finding names the row.
-7. **Correctness, security, and performance.** Use the checks in `REVIEW.md` when it lists them. Otherwise look for logic errors, unhandled error paths the criteria name, and races; injection, broken authorization, secrets in code, server-side request forgery, and path traversal; and N+1 or unbounded queries and resource leaks.
+7. **Correctness, security, and performance.** Use the Correctness, Security, and Performance items under **What to review** in `REVIEW.md` when it has them. Otherwise look for logic errors, unhandled error paths the criteria name, and races; injection, broken authorization, secrets in code, server-side request forgery, and path traversal; and N+1 or unbounded queries and resource leaks.
 
 Report only correctness, scope, evidence, and decision findings. Formatting, naming, and style are out of scope unless `REVIEW.md` says otherwise. The exception is the writing in the spec, plan, ADRs, and evidence: name a passage that breaks the rules below as a **Nit**.
 

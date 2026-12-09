@@ -25,18 +25,17 @@ If the repository has no `.kai/config`, it does not use Kai. Say so and help dir
 - Present the plan (with ExitPlanMode in plan mode) and wait for approval.
 - Once it is approved, save it to `docs/specs/<KEY>/plan.md` with Status: Approved and who approved it (their name, or `approved in session <date>` when you don't know it), and commit it alone as `<KEY>: plan`.
 
-From here until the final report, do not stop to ask for permission to continue; stop only for the cases named below.
+From here until the final report, do not stop to ask for permission to continue. Stop for the cases named below, and when something you cannot fix from inside the change blocks the work (a tool that is missing or not signed in, a push the remote rejects): say what failed instead of working around it.
 
 ## 2. Failing tests first
 
-Write every planned test first (the red step of `superpowers:test-driven-development` for each), then lock them together.
+Write every planned test first, then lock them together.
 
 - Each should fail because the behavior is missing, not because of a typo or an import error; a test that fails for the wrong reason proves nothing.
 - Write each test as the Kind the plan gives it. An `e2e` test drives the running application through the user's flow with the repository's end-to-end harness; do not replace it with a test of one function. A `property` test states the rule and lets the repository's property library generate the inputs; do not replace it with a few examples. A `differential` test runs the code on the base branch and the new code on the same generated or sampled inputs, ignores differences that do not matter (whitespace, ordering the criteria do not fix), and allows only the differences the plan approves.
 - Lint the new tests with the repository's linter, so a rejected name or unused variable is not found after the lock.
 - Search the existing tests for constants and sentences the change will alter (limits, fixed messages, call counts, exact instruction text) and update them in this same commit.
 - When writing a file from a shell heredoc, quote the delimiter (`<<'EOF'`). An unquoted one expands `${...}` and can silently empty a test's assertions so it can never fail.
-- If a test mirrors an implementation helper (a tokenizer, a regex), name the helper in the test's title.
 - Commit only the tests and the test helpers they need, as `<KEY>: failing tests` (or `test(<KEY>): failing tests` when the repository enforces Conventional Commits). Put a new test dependency in its own earlier commit.
 - A pre-commit hook that runs the test suite rejects this commit by design, because the new tests fail until step 3. When the hook's output shows it failed only because the new tests fail, run its other checks on the staged tests yourself (lint, format, type check), then commit with `git commit --no-verify -m "<KEY>: failing tests"` as one command (or `-m "test(<KEY>): failing tests"`). This is the only commit that may skip hooks, and only while the staged changes add or modify nothing but test files (paths under a `test`, `tests`, `spec` or `__tests__` folder, or files named like `*.test.*`, `*_test.*`, `test_*` or `*Test.*`). A helper outside those paths goes in an ordinary commit of its own first. If the hook fails for any other reason, fix that instead, and never skip hooks on any other commit.
 - From here on, the tests define the feature. Do not change or delete them to get green. If one is genuinely wrong, stop and explain why to the person, because changing it changes what "done" means. The hook only sees the edit tools, so fixing it with `sed` or a script skips the question, not the rule. When the person agrees, they make the change or tell you to. Commit it alone as `<KEY>: correct <test name>` (never with a failing-tests subject), explain it in the PR, and ask a reviewer for the `kai:tests-changed` label. At `KAI_LEVEL` 3 a hook blocks edits to these files and the `tests-locked` CI gate fails if they change, unless a reviewer approves with that label.
@@ -46,7 +45,7 @@ Write every planned test first (the red step of `superpowers:test-driven-develop
 - Write only what the tests and the ticket require. The minimal-code standard in `.kai/constraints.md` applies.
 - Work through the tasks in order.
 - When something fails unexpectedly, use `superpowers:systematic-debugging` instead of guessing.
-- Run `kai verify` after each task. The Stop hook runs it too and keeps you working while it fails.
+- Run `kai verify` after each task. The Stop hook runs it too and keeps you working while it fails. The hook has 15 minutes: a run it cuts off lets you stop without a result, so never read a quiet stop as a pass.
 - A test that passes only on a second run is flaky. Find the root cause instead of running it again, as `prove.md` in this folder says.
 - If reality departs from the plan, update `plan.md` in the same commit and say so in the PR. A plan that silently disagrees with the code misleads every reviewer. A small departure, such as a moved function or one more helper in a planned file, needs nothing more. A departure that changes the approach, adds a file or dependency the plan does not list, or needs a criterion to change was never approved: stop and ask the person first. A criterion that must change goes in `spec.md` with its Contract row, and the PR description names it.
 
@@ -65,17 +64,17 @@ Then dispatch these read-only agents in parallel, in fresh contexts:
 - A general bug pass: the built-in `/code-review` skill with the arguments `high origin/<KAI_BASE_BRANCH>...HEAD` and without `--fix`, or the `feature-dev:code-reviewer` agent when that is unavailable. It follows `CLAUDE.md` and does not read `REVIEW.md`. It runs in the background, so wait for its findings.
 - A security pass, when `kai tier` reports high: the built-in `/security-review` skill.
 
-Weigh each finding with the discipline in `superpowers:receiving-code-review`: fix what is right, and every other instance of the same mistake. An Important contract-reviewer finding is a bug: fix it. After any fix that changes a file outside `docs/specs/`, prove the change again (`prove.md` in this folder) and run the gates again before you open the PR. A spec-critic gap is a question for product and engineering, not something to code on your own.
+Weigh each finding on its merits, against the code: fix what is right, and every other instance of the same mistake. An Important contract-reviewer finding is a bug: fix it. After any fix that changes a file outside `docs/specs/`, prove the change again (`prove.md` in this folder) and run the gates again before you open the PR. A spec-critic gap is a question for product and engineering, not something to code on your own.
 
-When you dispatch a reviewer again after a fix, give it its earlier report and what you did about each finding, so the round builds on the last one instead of starting again. A finding that is still open after three rounds of fixing and reviewing stays open: the approach is probably wrong, so it goes to the person with the others below.
+A second round pays only for a reviewer whose finding made you change code. Dispatch that reviewer again with its earlier report and what you did about each finding, so the round builds on the last one instead of starting again. A finding that is still open after three rounds of fixing and reviewing stays open: the approach is probably wrong, so it goes to the person with the others below.
 
-Before you open the PR, stop and settle every spec-critic gap and every finding you did not fix with the person. No PR opens while one is open. Ask in batches (AskUserQuestion when available, at most four questions to a call). The person may answer for product, engineering, or anyone else; record that. For each one, they choose:
+Before you open the PR, stop and settle every spec-critic gap and every finding you did not fix with the person, except a Nit you chose to leave and a Pre-existing finding: list those under Follow-ups in the PR description's **Review** section. No PR opens while one is open. Ask in batches (AskUserQuestion when available, at most four questions to a call). The person may answer for product, engineering, or anyone else; record that. For each one, they choose:
 
 - **Add a criterion now:** add it to `spec.md` with its Contract row, commit its test as `<KEY>: failing tests`, make it pass, and prove again. Name the new criterion in the PR description, because it changes what was approved.
-- **Out of scope:** record the reason.
-- **Follow-up:** list it as a ticket to create, with the criterion it needs.
+- **Out of scope:** when there is a spec, add it to **Out of scope** in the spec's Context, with the reason, so the review on the pull request and acceptance do not raise it again.
+- **Follow-up:** list it as a ticket to create, with the criterion it needs, and add it under **Out of scope** the same way.
 
-Record each one under **Decisions** in the PR description as `<gap or finding>: <decision> (decided by <name>)`, adding `, for <role>` when they answered for someone else.
+Commit those spec edits as `<KEY>: decisions`. Record each one under **Decisions** in the PR description as `<gap or finding>: <decision> (decided by <name>)`, adding `, for <role>` when they answered for someone else.
 
 ## 6. Open the pull request
 
@@ -107,6 +106,7 @@ Record each one under **Decisions** in the PR description as `<gap or finding>: 
 ## Review
 - contract-reviewer: <its count line, its `Checks run:` line and verdict, and the Important findings fixed>
 - spec-critic: <number of gaps>
+- Follow-ups: <each Nit left and each Pre-existing finding, or "None">
 
 ## Decisions
 <each spec-critic gap and unfixed finding, with its decision and who made it, or "None">
