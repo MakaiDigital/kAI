@@ -12,7 +12,7 @@ adr: <docs/adr/NNNN-title.md, or none>
 
 ## Review here
 
-<!-- The judgments this spec rests on: assumptions, chosen numbers, added criteria, security or data implications, answers to open questions, and ADR choices. Everything else follows from the ticket. A person decides each one before the Definition PR opens, and may answer for whoever owns it. Each item names its criterion (or its section, when no criterion covers it), the decision, and who made it, adding "for <role>" when they answered for someone else. Reviewers check these first. No open question may remain when the PR opens: the definition gate fails a spec that still holds an open-question marker. -->
+<!-- The judgments this spec rests on: assumptions, chosen numbers, added criteria, security or data implications, answers to open questions, and ADR choices. Everything else follows from the ticket. A person decides each one before the Definition PR opens, and may answer for whoever owns it. Each item names its criterion (or its section, when no criterion covers it), the decision, and who made it, adding "for <role>" when they answered for someone else. Reviewers check these first. Keep decisions only: each review's findings go in the PR description. No open question may remain when the PR opens: the definition gate fails a spec that still holds an open-question marker. -->
 
 - <item>: <decision> (C<n> or the section; decided by <name>, for <role>)
 
@@ -47,7 +47,7 @@ One sentence, one behavior, one observable result each. Every criterion must be 
 
 ## End-to-end verification
 
-<A runnable procedure a person can follow to watch the feature work: a curl sequence, a UI walkthrough, a contract test. Checks only the deployed system can show go here too, as steps for `/kai:accept`.>
+<A runnable procedure a person can follow to watch the feature work: a curl sequence, a UI walkthrough, a contract test. Every step must run again at acceptance, so it names no commit, date, or record that will be past by then. Checks only the deployed system can show go here too, as steps for `/kai:accept`.>
 
 ## Security
 

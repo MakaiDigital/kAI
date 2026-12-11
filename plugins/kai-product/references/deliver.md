@@ -30,7 +30,7 @@ The connector must be able to create branches and commits. claude.ai's built-in 
 
 Give the person the finished file to download, named exactly `docs/specs/<KEY>/spec.md`, and a short message they can send to their engineering lead:
 
-> Here is the spec for <KEY>. Please open a Definition PR with it under `docs/specs/<KEY>/` (branch `<KEY>-definition`, title "<KEY>: definition") so product and engineering can review the criteria before build starts.
+> Here is the spec for <KEY>. Please open a Definition PR with it under `docs/specs/<KEY>/` (branch `<KEY>-definition`, title "<KEY>: definition", or the form your repository requires) so product and engineering can review the criteria before build starts.
 
 ## Either way
 

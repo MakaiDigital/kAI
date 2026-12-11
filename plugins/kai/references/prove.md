@@ -23,6 +23,7 @@ Passing tests show that the code matches the tests. Running the change shows tha
 
 - Start the application the way the repository's `verify` skill says (`.claude/skills/verify/`, or a `verify` skill in a `.claude/skills/` folder nearer the code you changed). Without one, start it the way the README or `CLAUDE.md` says, and tell the person that `/kai:setup` writes the skill.
 - Run each step of the spec's **End-to-end verification** that can run here: the browser for a screen, a request for an endpoint, the command for a tool. Without a spec, run what the plan's Verification section names. The criteria are the grading rubric: look for the observable response each one states, and try the unhappy paths they name.
+- Record what this run saw (its commit, its data, its time) in the Observed table below, never as a new step in the spec. A step in the spec must run again at acceptance.
 - A step only the deployed system can show (real traffic, a production alert) stays for `/kai:accept`. Record it as LATER, never as PASS.
 - If a step fails, the feature is broken even when every test passes. Fix it, add the test that would have caught it when one is missing (ask the person first when that changes a locked test), and start again from step 1.
 - When nothing can run (a library with no entry point, a change to documents only), say so with the reason. Do not invent a run.
@@ -56,6 +57,7 @@ Then append this section to `evidence.md` with one row for each test in the plan
 
 - **PASS** needs the quoted output line that shows the test passing. The quote is what makes it checkable by someone else.
 - **MISSING** means the test is not in the output. It was never written, never ran, or was renamed without updating the plan. Treat it as a failure.
+- **Passes before the change**: a test that the failing-tests commit lists on a `Passes before the change:` line. Its row is PASS as usual. Copy those lines below the table, so a reviewer sees why the test never failed.
 - **Tests can't show some behaviors** named in the ticket or spec, such as a UI flow or a real integration. The Observed table shows them: name its step as the evidence.
 
 If `docs/specs/<KEY>/spec.md` exists, bring its Contract table in line. Set a row to PASS only when it has a quoted output line or an Observed step with Result PASS, and fill its Evidence column. Change only the Status and Evidence columns, and keep every criterion's row: dropping a row would quietly redefine the feature. Every quoted line must appear in the `evidence.md` committed with it, so redo steps 2 and 3 after any later `kai verify --evidence` run: quotes from an earlier run are the stale evidence reviewers send back. The evidence must also describe the code as it is: after any later commit that changes a file outside `docs/specs/`, the `contract` gate fails until you prove the change again from step 1.

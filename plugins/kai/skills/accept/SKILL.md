@@ -35,7 +35,7 @@ At the end, set **Verdict** in `accept.md` to Pass when every criterion held and
 
 ## 4. If something fails
 
-A failure is a criterion that does not hold or a break that matters. One fix cycle covers every failure of this pass, because each cycle costs a plan approval, a review, a merge and a deployment:
+A failure is a criterion that does not hold or a break that matters. A break in behavior that the spec's **Out of scope** names as an accepted risk is not a failure: record it in `accept.md` with who decided. One fix cycle covers every failure of this pass, because each cycle costs a plan approval, a review, a merge and a deployment:
 
 1. Reproduce each failure and record the exact steps and output in `accept.md`.
 2. Create the fix branch from the up-to-date base (`git fetch origin && git switch --no-track -c <KEY>-fix-<n> origin/<KAI_BASE_BRANCH>`, where `<n>` counts the cycles) and leave `accept.md` uncommitted. Fix them there yourself: follow `${CLAUDE_PLUGIN_ROOT}/references/implement.md` for `<KEY>` with the reproductions as the ticket text, through its step 8, so the fix PR is reviewed and Steward answers its reviewers. Each failing test is a reproduction as an automated test, in a new test file when the original test file is locked. The person approves the fix's plan, as always.
@@ -51,9 +51,10 @@ First create the cleanup branch from the up-to-date base: `git fetch origin && g
 
 On `<KEY>-cleanup`:
 
-- Delete only `docs/specs/<KEY>/`: `git rm -r` its tracked files, and commit that alone as `<KEY>: cleanup`.
-- The PR changes only Markdown: this deletion and the retro's instruction changes, each in its own commit so any one can be reverted alone. That keeps it low tier, so it passes every gate without an exemption; the retro puts changes to files `.kai/tiers` ranks higher in their own PR. Lessons that need a hook, script, setting, or workflow are listed for the person to ticket.
-- Push with `git push -u origin <KEY>-cleanup` and open a PR titled `<KEY>: cleanup`. Its description holds what the files held, since they no longer will: the outcome, the verification and QA summary from `accept.md` (what was run, what was attempted, what failed and was fixed in which PR), and the retro's lessons with the evidence for each. End the description with the line `<!-- claude-pr-steward-disable -->`, which keeps PR Steward off this PR where the organization runs it. Then remove the untracked `accept.md`.
+- First find what still cites the folder: `git grep -nE 'specs/<KEY>([^A-Za-z0-9_-]|$)' -- ':(exclude)docs/specs'`. Each hit points nowhere once the folder is gone. Fix the hits in Markdown files that `.kai/tiers` ranks low in one commit, `<KEY>: citations`: put the cited fact in the file, or cite the ticket key. Any other hit needs its own PR, because this one must stay low tier: list it for the person. Name each hit and what happened to it in the PR description.
+- Delete only `docs/specs/<KEY>/`: `git rm -r` its tracked files, and commit that alone as `<KEY>: cleanup`, in the repository's form (`${CLAUDE_PLUGIN_ROOT}/references/writing.md`).
+- The PR changes only Markdown: the citation fixes, this deletion, and the retro's instruction changes, each in its own commit so any one can be reverted alone. That keeps it low tier, so it passes every gate without an exemption; the retro puts changes to files `.kai/tiers` ranks higher in their own PR. Lessons that need a hook, script, setting, or workflow are listed for the person to ticket.
+- Push with `git push -u origin <KEY>-cleanup` and open a PR titled like that commit. Its description holds what the files held, since they no longer will: the outcome, the verification and QA summary from `accept.md` (what was run, what was attempted, what failed and was fixed in which PR), and the retro's lessons with the evidence for each. End the description with the line `<!-- claude-pr-steward-disable -->`, which keeps PR Steward off this PR where the organization runs it. Then remove the untracked `accept.md`.
 
 ## 7. Leave the cleanup PR's reviews to the person
 

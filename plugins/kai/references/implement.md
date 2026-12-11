@@ -32,13 +32,17 @@ From here until the final report, do not stop to ask for permission to continue.
 Write every planned test first, then lock them together.
 
 - Each should fail because the behavior is missing, not because of a typo or an import error; a test that fails for the wrong reason proves nothing.
+- A planned test can pass before the change, because the code already has the behavior and the test keeps the change from breaking it. Keep it. First make sure it can fail: break that behavior once by hand, watch the test fail, and undo the break. Then list it in the body of the failing-tests commit, one `Passes before the change: <test>: <reason>` line each (one more `-m` for each in the commands below). `prove.md` copies the lines into the evidence.
 - Write each test as the Kind the plan gives it. An `e2e` test drives the running application through the user's flow with the repository's end-to-end harness; do not replace it with a test of one function. A `property` test states the rule and lets the repository's property library generate the inputs; do not replace it with a few examples. A `differential` test runs the code on the base branch and the new code on the same generated or sampled inputs, ignores differences that do not matter (whitespace, ordering the criteria do not fix), and allows only the differences the plan approves.
+- For a criterion on model behavior, lock the evaluation set and its scoring test here, except the held-out part. Write the held-out part after tuning, in new files, as the plan's task says. Commit them with the failing-tests subject. That commit locks them and keeps the earlier lock. When adding them makes the evaluation tool rebuild a locked file (a manifest, an index), commit that file alone as `<KEY>: correct <file>`, and ask a reviewer for the `kai:tests-changed` label.
+- From the tests on, cite nothing in `docs/specs/<KEY>/` from a file that stays (tests, code, comments, documents, configuration, data files). `/kai:accept` deletes that folder. Put the fact itself in the file, or cite the ticket key and criterion (`<KEY> C3`) or an ADR.
 - Lint the new tests with the repository's linter, so a rejected name or unused variable is not found after the lock.
 - Search the existing tests for constants and sentences the change will alter (limits, fixed messages, call counts, exact instruction text) and update them in this same commit.
 - When writing a file from a shell heredoc, quote the delimiter (`<<'EOF'`). An unquoted one expands `${...}` and can silently empty a test's assertions so it can never fail.
 - Commit only the tests and the test helpers they need, as `<KEY>: failing tests` (or `test(<KEY>): failing tests` when the repository enforces Conventional Commits). Put a new test dependency in its own earlier commit.
 - A pre-commit hook that runs the test suite rejects this commit by design, because the new tests fail until step 3. When the hook's output shows it failed only because the new tests fail, run its other checks on the staged tests yourself (lint, format, type check), then commit with `git commit --no-verify -m "<KEY>: failing tests"` as one command (or `-m "test(<KEY>): failing tests"`). This is the only commit that may skip hooks, and only while the staged changes add or modify nothing but test files (paths under a `test`, `tests`, `spec` or `__tests__` folder, or files named like `*.test.*`, `*_test.*`, `test_*` or `*Test.*`). A helper outside those paths goes in an ordinary commit of its own first. If the hook fails for any other reason, fix that instead, and never skip hooks on any other commit.
-- From here on, the tests define the feature. Do not change or delete them to get green. If one is genuinely wrong, stop and explain why to the person, because changing it changes what "done" means. The hook only sees the edit tools, so fixing it with `sed` or a script skips the question, not the rule. When the person agrees, they make the change or tell you to. Commit it alone as `<KEY>: correct <test name>` (never with a failing-tests subject), explain it in the PR, and ask a reviewer for the `kai:tests-changed` label. At `KAI_LEVEL` 3 a hook blocks edits to these files and the `tests-locked` CI gate fails if they change, unless a reviewer approves with that label.
+- From here on, the tests define the feature. Do not change or delete them to get green. If one is genuinely wrong, stop and explain why to the person, because changing it changes what "done" means. The hook only sees the edit tools, so fixing it with `sed` or a script skips the question, not the rule. At `KAI_LEVEL` 3 a hook blocks edits to these files and the `tests-locked` CI gate fails if they change, unless a reviewer approves with the `kai:tests-changed` label.
+- When the person agrees to correct a locked test, they make the change or tell you to. At `KAI_LEVEL` 3 the hook still blocks your edit, because it cannot see their answer. Do not look for another way past it: make a patch. Copy the test into the git directory (`git rev-parse --absolute-git-dir`) and edit the copy. Write the patch with `diff -u --label a/<path> --label b/<path> <path> <copy> > <git dir>/kai-correct.patch`, and check it with `git apply --check`. Show it to the person. They apply it with `git apply`, or tell you to. Commit it alone as `<KEY>: correct <test name>` (never with a failing-tests subject), explain it in the PR, and ask a reviewer for the `kai:tests-changed` label.
 
 ## 3. Implement the minimum
 
@@ -72,14 +76,16 @@ Before you open the PR, stop and settle every spec-critic gap and every finding 
 
 - **Add a criterion now:** add it to `spec.md` with its Contract row, commit its test as `<KEY>: failing tests`, make it pass, and prove again. Name the new criterion in the PR description, because it changes what was approved.
 - **Out of scope:** when there is a spec, add it to **Out of scope** in the spec's Context, with the reason, so the review on the pull request and acceptance do not raise it again.
-- **Follow-up:** list it as a ticket to create, with the criterion it needs, and add it under **Out of scope** the same way.
+- **Follow-up:** list it as a ticket to create, with the criterion it needs, and add it under **Out of scope** the same way. Only for a gap marked `existing`.
+
+A gap marked `new` comes from this change. Settle it with a criterion now, or with an **Out of scope** entry that names the risk the person accepts.
 
 Commit those spec edits as `<KEY>: decisions`. Record each one under **Decisions** in the PR description as `<gap or finding>: <decision> (decided by <name>)`, adding `, for <role>` when they answered for someone else.
 
 ## 6. Open the pull request
 
 - Push the ticket branch (`git push -u origin <branch>`), never the base branch.
-- Open the PR with `gh pr create`, titled `<KEY>: <short summary>`, with this body:
+- Open the PR with `gh pr create`, titled `<KEY>: <short summary>` in the repository's form (`writing.md` in this folder), with this body:
 
 ```markdown
 ## Outcome

@@ -63,6 +63,7 @@ Good criteria:
 - **Put a number on quality words.** "Fast" or "reliable" means nothing until you say how fast or how reliable.
 - **Can be proved before merge**, by a test, a local end-to-end run, or CI output. If nothing could prove it, it is a wish. Rewrite it, or move it to **Review here** as an open question. A check only the deployed system can show (real traffic, a production alert, an integration p95) goes in **End-to-end verification** as a step for `/kai:accept`, not in a numbered criterion.
 - **Use synthetic data.** Never include real personal data, credentials, or production records.
+- **Hold on every code path they cover.** A criterion that says "each", "every", or "all" (every refusal names the method, the origin, and the path) makes a claim about each code path it covers. List those paths from the code. Check the criterion against each one, and plan a test for each.
 - **Rest on facts you have looked at.** When a criterion states something outside the repository's code (a live page or element, a third-party script or library, a quota, a model's output), probe it read-only (curl, a headless browser, the library's source) and quote the output in the spec. If you cannot probe it, list it under **Review here** as an open question instead of asserting it. Show the arithmetic behind any number, and when a check could only ever come out one way, add a positive control that proves it can see the thing.
 - **Measure model behavior, don't specify its mechanism.** For something an AI model decides, write an evaluation set first: at least 20 questions, a held-out part of at least 10 written after any tuning, a baseline score, and a threshold in the criterion. Run each question 3 times and state the spread. One answer is never the target.
 
@@ -72,13 +73,15 @@ Good criteria:
 - **Context**: the problem, outcome, success metric, constraints, and out of scope, taken from the ticket. Without a measurable success metric, say "none stated in the ticket" and list it under **Review here** as an open question for the product owner; do not invent one. Keep it short: the spec has to carry the goal because CI reviewers cannot read the ticket.
 - **Overview**: the diagram of the behavior, drawn once the criteria are final and by the template's rules. A wrong diagram misleads a reviewer more than a missing one, so leave out anything the text does not say.
 - **Interfaces touched**: surfaces such as endpoints, screens, tables, flags, and external systems, not file paths.
-- **End-to-end verification**: a procedure someone can actually run to watch the feature work. `/kai:prove` runs the steps that can run locally before the PR, and `/kai:accept` runs all of them on the deployed system, so mark each step that needs the deployed system.
+- **End-to-end verification**: a procedure someone can actually run to watch the feature work. `/kai:prove` runs the steps that can run locally before the PR, and `/kai:accept` runs all of them on the deployed system, so mark each step that needs the deployed system. Write each step so it can run again at acceptance. A step sets up the data it needs, and names no commit, date, or record that will be past by then. What one run saw goes in the evidence's Observed table, not here.
 - **Security**: required for high tier.
 - **Contract**: one row per criterion, status FAIL, evidence empty. Give each row a proposed test name taken from the criterion's own words, such as `If a request has no valid token, then return 401` → `rejects_missing_token_with_401`. When a local end-to-end run proves a criterion instead of a test, say so in the Test column (`e2e step 3`).
 
 ### Review here
 
 Fill the top section last, and keep it short enough to read in a minute. List only what a person has to judge: assumptions the ticket did not confirm, numbers you chose, criteria you added that the ticket never mentioned, security or data implications, open questions, and any ADR. While you draft, write each as `⚠ <item> (C<n> or the section; decides: <who>)`, naming the criterion it concerns (or its section, such as Context for a missing success metric) and who decides, and mark the same spot in the body with `⚠ review`. If nothing needs judgment, write "Nothing beyond the ticket."
+
+**Review here** holds each decision, not how it was reached. Put each review's findings, changes, and rejections in the PR description (step 9's **Definition review**), never in the spec. A history in the spec only grows, and the build reads all of it.
 
 Step 6 resolves every item with the person, and so does every later decision. No PR opens while one is open. For each decision:
 
