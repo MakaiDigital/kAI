@@ -15,6 +15,19 @@ setup() { make_repo; }
   [ "$status" -eq 0 ]
 }
 
+@test "finds the key in a Conventional Commits title" {
+  write_config jira "PAY"
+  run "$KAI" gate ticket-ref --branch fix-thing --title "docs(PAY-12): cleanup"
+  [ "$status" -eq 0 ]
+  [ "$output" = "ticket-ref: PAY-12" ]
+  write_config github ""
+  run "$KAI" gate ticket-ref --branch fix-thing --title "docs(42): cleanup"
+  [ "$status" -eq 0 ]
+  [ "$output" = "ticket-ref: 42" ]
+  run "$KAI" gate ticket-ref --branch fix-thing --title "fix(2): login (#42)"
+  [ "$output" = "ticket-ref: 42" ]
+}
+
 @test "fails with guidance when neither has a key" {
   write_config jira "PAY"
   run "$KAI" gate ticket-ref --branch fix-thing --title "fix thing"

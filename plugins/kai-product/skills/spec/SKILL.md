@@ -48,7 +48,7 @@ Present the criteria in plain language, mark the ones that need engineering's ju
 - **Out of scope**: say it explicitly, or the gap gets filled with guesses.
 - **Overview**: a simple diagram of the flow, drawn once the criteria are settled, showing only what they say. The template has the rules.
 - **Interfaces touched**: the screens, APIs, data, or outside systems involved, in plain words. No file names.
-- **End-to-end verification**: the steps someone would follow to watch it work, including the checks only the live system can show. This becomes the acceptance check in the integration environment after merge.
+- **End-to-end verification**: the steps someone would follow to watch it work, including the checks only the live system can show. This becomes the acceptance check in the integration environment after merge. So each step must run again then: name no date, release, or record that will be past by then.
 - **Tier**: your estimate of the risk (low, medium, or high; anything touching sign-in, payments, personal data, or public APIs is high). Engineering confirms it.
 - **Contract**: one row per criterion with a proposed test name taken from the criterion's words, status FAIL, evidence empty. It looks technical, but it is what lets everyone check later that each criterion was actually tested.
 

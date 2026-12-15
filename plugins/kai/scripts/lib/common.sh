@@ -57,6 +57,7 @@ kai_key_from() {
   case $KAI_TICKET_PROVIDER in
     github)
       _n=$(printf '%s\n' "$1" | grep -oiE '(^|[^A-Za-z0-9])(#|gh-)[0-9]+|(^|/)[0-9]+(-[A-Za-z]|$)|^[0-9]+:' | head -n1 | grep -oE '[0-9]+' || true)
+      [ -n "$_n" ] || _n=$(printf '%s\n' "$1" | grep -oiE '^[a-z]+\([0-9]+\)!?:' | grep -oE '[0-9]+' || true)
       [ -n "$_n" ] && printf '%s\n' "$_n"
       ;;
     jira | linear)

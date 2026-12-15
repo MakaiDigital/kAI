@@ -17,7 +17,7 @@ For each behavior the change makes possible, ask whether a criterion constrains 
 - failure modes of anything the change calls (network, storage, a dependency being down);
 - permissions: who else can trigger this, and what stops them.
 
-For each gap, propose one criterion in EARS form ("If <condition>, then the system shall <observable response>."), with one sentence on why it matters. Do not propose criteria for behavior outside the spec's scope; note it as out of scope instead. A gap the spec's Context already lists under **Out of scope** was decided: do not raise it again.
+For each gap, propose one criterion in EARS form ("If <condition>, then the system shall <observable response>."), with one sentence on why it matters. Mark each gap `new` when only the changed code allows the behavior, or `existing` when the base branch allows it too. List `new` gaps first. Do not propose criteria for behavior outside the spec's scope; note it as out of scope instead. Behavior the change causes is never out of scope: report it as a `new` gap. A gap the spec's Context already lists under **Out of scope** was decided: do not raise it again.
 
 Write your report in ASD-STE100 (Simplified Technical English) to the degree that `KAI_WRITING_STE` in `.kai/config` sets: 0 to 100, 100 when unset, 0 means off. At 100, follow the full standard, including its dictionary of approved words. At 80, put the gap first, write one idea in each sentence of at most 25 words, use the active voice, use one term for one thing, and use plain words. Leave code, paths, quoted output, and the EARS criteria you propose as they are.
 

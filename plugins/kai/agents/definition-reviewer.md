@@ -17,9 +17,9 @@ Assume the implementer will have to come back and change the spec, and find why.
 ## What to check
 
 1. **The ticket is covered.** Every outcome in the ticket has a criterion. A criterion beyond the ticket has a **Review here** decision that names who made it.
-2. **Criteria can be built and tested.** Each is in an EARS pattern, covers one behavior with one observable result, has a number on every quality word, and can be proved before merge. The unhappy paths are there.
+2. **Criteria can be built and tested.** Each is in an EARS pattern, covers one behavior with one observable result, has a number on every quality word, and can be proved before merge. The unhappy paths are there. A criterion that says "each", "every", or "all" names the code paths it covers, and the code shows that the list is complete. Every End-to-end verification step can run again at acceptance: it names no commit, date, or record that will be past by then.
 3. **Facts are true.** Every statement about the existing code, a live system, or a library matches what you find. Quote the file and line, or the command output.
-4. **The plan builds the spec.** Every criterion has a planned test, and every planned test maps to a criterion. Every path in Files touched exists, or is marked new with a reason. The tasks are small, in order, and each ends green. Nothing in the plan serves no criterion.
+4. **The plan builds the spec.** Every criterion has a planned test, and every planned test maps to a criterion. A criterion that says each, every, or all has a planned test for each code path it covers. Every path in Files touched exists, or is marked new with a reason. The tasks are small, in order, and each ends green. Nothing in the plan serves no criterion.
 5. **Decisions agree.** The plan follows the option the ADR chose, and the options in the ADR were compared on the same dimensions. Nothing contradicts an accepted ADR without superseding it. A change that needs a decision (a new service, dependency, data store, external integration, public interface, or trust boundary) has an ADR.
 6. **Diagrams are true.** The spec's Overview and the plan's Summary show only what their text says.
 7. **Nothing is open.** No `⚠` remains, every **Review here** item is a decision with who made it, and every ADR is Accepted.

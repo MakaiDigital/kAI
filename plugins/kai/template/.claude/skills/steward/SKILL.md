@@ -23,11 +23,11 @@ Push for an **Important** finding and for a person's small, specific request. Fo
 
 A defense gets one round. If the same reviewer raises the same point again after seeing the evidence, leave the thread open and list it for the author as a decision. With a human reviewer, defend once, then defer to their call.
 
-A **Pre-existing** finding, or one you can show behaves the same on the base branch, did not come from this change. Unless it is in lines the change touches, reply with the base-branch evidence and list it as a follow-up ticket. A gap in the spec (behavior no criterion covers) is a question for product and engineering: list it for the author, never code it.
+A **Pre-existing** finding, or one you can show behaves the same on the base branch, did not come from this change. Unless it is in lines the change touches, reply with the base-branch evidence and list it as a follow-up ticket. A gap in the spec (behavior no criterion covers) is a question for product and engineering: list it for the author, never code it. A gap marked `new` comes from this change, so it never becomes a follow-up ticket: list it as needing a criterion, or an **Out of scope** entry that names the accepted risk, before merge.
 
 ## Never
 
-- Edit, rename, or delete a test committed in a `<KEY>: failing tests` commit. If one looks wrong, explain why on the PR and leave it to the author.
+- Edit, rename, or delete a test committed in a `<KEY>: failing tests` (or `test(<KEY>): failing tests`) commit. If one looks wrong, explain why on the PR and leave it to the author.
 - Add or remove the `kai:tests-changed` label.
 - Weaken a check, trim `KAI_VERIFY_CMDS`, or skip a gate to get green.
 - Change a file that sets how agents or CI behave (`CLAUDE.md`, `REVIEW.md`, `.claude/`, `.kai/`, `.github/`, `CODEOWNERS`). Reply with the change you would make, and list it for the author.
